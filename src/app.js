@@ -23,4 +23,19 @@ app.get("/students/:id", (req, res) => {
   res.json({ success: true, data: student });
 });
 
+app.post("/students", (req, res) => {
+  const { name, class: studentClass, major } = req.body;
+  if (!name || !studentClass || !major) {
+    return res.status(400).json({ success: false, message: "Name, class, and major are required" });
+  }
+  const newStudent ={
+    id: students.length +1,
+    name,
+    class: studentClass,
+    major
+  };
+  students.push(newStudent);
+  res.status(201).json({ success: true, data: newStudent});
+
+});
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));           
