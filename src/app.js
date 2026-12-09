@@ -5,8 +5,8 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 let students = [
-  { id: 1, name: "Andi", class: "XI RPL 1", major: "Software Engineering" },
-  { id: 2, name: "Budi", class: "XI RPL 2", major: "Software Engineering" }
+  { id: 1, name: "Abil", class: "XI RPL 1", major: "Software Engineering" },
+  { id: 2, name: "Farras", class: "XI RPL 2", major: "Software Engineering" }
 ];
 
 app.get("/", (req, res) => {
@@ -38,4 +38,28 @@ app.post("/students", (req, res) => {
   res.status(201).json({ success: true, data: newStudent});
 
 });
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));           
+
+app.put("/students/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = students.findIndex(item => item.id === id);
+  if (index === -1) return res.status(404).json({ success: false, message: "Student not found" });
+
+  const { name, class: studentClass, major } = req.body;
+  if (!name || !studentClass || !major) {
+    return res.status(400).json({ success: false, message: "Name, class, and major are required" });
+  }
+
+  students[index] = { id, name, class: studentClass, major };
+  res.json({ success: true, data: students[index] });
+});
+
+app.delete("/students/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const index = students.findIndex(item => item.id === id);
+  if (index === -1) return res.status(404).json({ success: false, message: "Student not found" });
+
+  students.splice(index, 1);
+  res.json({ success: true, message: "Student deleted" });
+});
+
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));              
